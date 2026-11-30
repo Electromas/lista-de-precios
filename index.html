@@ -298,11 +298,6 @@ footer a{color:#fff}
 
 <div class="lead">
   <h1>Lista de precios<em>Precios sin IVA, actualizados al <span id="fecha"></span></em></h1>
-  <div class="lead-facts">
-    <div><b class="num" id="fTotal">0</b>productos</div>
-    <div><b class="num" id="fMarcas">0</b>marcas</div>
-    <div><b class="num" id="fFoto">0</b>con foto</div>
-  </div>
 </div>
 
 <div class="wrap">
@@ -489,9 +484,6 @@ let res=[], shown=0;
 const PAGE=40;
 
 $('#fecha').textContent=D.fecha;
-$('#fTotal').textContent=P.length.toLocaleString('es-AR');
-$('#fMarcas').textContent=B.filter(Boolean).length.toLocaleString('es-AR');
-$('#fFoto').textContent=P.filter(p=>p[9]===0).length.toLocaleString('es-AR');
 
 function match(i,skip){
   const p=P[i];
