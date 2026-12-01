@@ -71,11 +71,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- estructura ---------- */
 .wrap{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:272px 1fr;gap:24px;padding:16px 24px 60px;align-items:start}
-.side{position:sticky;top:104px;max-height:calc(100vh - 120px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 16px}
+.side{position:sticky;top:104px;padding-bottom:14px!important;height:calc(100vh - 120px);min-height:420px;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 16px}
+.side>section{flex:none}
+.side>section.grow{flex:1 1 0;min-height:96px;display:flex;flex-direction:column}
+.side>section.grow>.facet{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin-right:-6px;padding-right:6px}
+.side>section.grow.rub{flex-grow:1}
+.side>section.grow:not(.rub){flex-grow:1.6}
+.side>section.grow>h3,.side>section.grow>.mini-in{flex:none}
+.side>section.grow>.facet::-webkit-scrollbar{width:8px}.side>section.grow>.facet::-webkit-scrollbar-thumb{background:#C9CED4;border-radius:8px}
+.side>section.grow>.facet{scrollbar-width:thin;scrollbar-color:#C9CED4 transparent}
 .side h3{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--mid);font-stretch:90%}
-.side section+section{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.side section+section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .facet{display:flex;flex-direction:column;gap:2px}
-.facet.scroll{max-height:300px;overflow:auto;margin-right:-6px;padding-right:6px}
+.facet.scroll{}
 .facet.scroll::-webkit-scrollbar,.side::-webkit-scrollbar{width:8px}
 .facet.scroll::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:#C9CED4;border-radius:8px}
 .side{scrollbar-width:thin;scrollbar-color:#C9CED4 transparent}
@@ -270,7 +278,9 @@ footer a{color:#fff}
   .wrap{grid-template-columns:1fr}
   .side{position:fixed;left:0;top:0;bottom:0;max-height:none;width:min(320px,88vw);z-index:55;border-radius:0;transform:translateX(-105%);transition:transform .25s}
   .side.on{transform:none}
-  .side{padding-top:0}
+  .side{padding-top:0;height:auto;display:block;overflow:auto}
+  .side>section.grow>.facet{max-height:none;overflow:visible}
+  .side>section.grow:not(.rub)>.facet{max-height:300px;overflow:auto}
   .side-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--card);margin:0 -16px 14px;padding:14px 16px;border-bottom:1px solid var(--line);z-index:1}
   .side-head b{font-size:20px;font-stretch:80%;font-weight:900}
   .side-foot{position:sticky;bottom:0;background:var(--card);margin:18px -16px 0;padding:12px 16px;border-top:1px solid var(--line)}
@@ -344,11 +354,11 @@ footer a{color:#fff}
 <div class="wrap">
   <aside class="side" id="side" aria-label="Filtros">
     <div class="side-head"><b>Filtros</b><button class="x" id="closeSide" aria-label="Cerrar filtros">×</button></div>
-    <section>
+    <section class="grow rub">
       <h3>Rubro</h3>
       <div class="facet" id="fRubro"></div>
     </section>
-    <section>
+    <section class="grow">
       <h3>Marca</h3>
       <input class="mini-in" id="brandQ" type="search" placeholder="Buscar marca" aria-label="Buscar marca">
       <div class="facet scroll" id="fMarca"></div>
@@ -815,6 +825,7 @@ let tt;function toast(h){const t=$('#toast');t.innerHTML=h+' <span>agregado al p
 
 saveCart();readURL();refresh();
 })();
+
 </script>
 </body>
 </html>
