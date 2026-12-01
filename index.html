@@ -71,27 +71,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- estructura ---------- */
 .wrap{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:272px 1fr;gap:24px;padding:16px 24px 60px;align-items:start}
-.side{position:sticky;top:104px;padding-bottom:14px!important;height:calc(100vh - 120px);min-height:420px;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 16px}
-.side>section{flex:none}
-.side>section.grow{flex:1 1 0;min-height:96px;display:flex;flex-direction:column}
-.side>section.grow>.facet{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin-right:-6px;padding-right:6px}
-.side>section.grow.rub{flex-grow:1}
-.side>section.grow:not(.rub){flex-grow:1.6}
-.side>section.grow>h3,.side>section.grow>.mini-in{flex:none}
-.side>section.grow>.facet::-webkit-scrollbar{width:8px}.side>section.grow>.facet::-webkit-scrollbar-thumb{background:#C9CED4;border-radius:8px}
-.side>section.grow>.facet{scrollbar-width:thin;scrollbar-color:#C9CED4 transparent}
+.side{position:relative;transform:translateY(var(--sy,0px));will-change:transform;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 16px}
 .side h3{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--mid);font-stretch:90%}
 .side section+section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .facet{display:flex;flex-direction:column;gap:2px}
-.facet.scroll{}
-.facet.scroll::-webkit-scrollbar,.side::-webkit-scrollbar{width:8px}
-.facet.scroll::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:#C9CED4;border-radius:8px}
-.side{scrollbar-width:thin;scrollbar-color:#C9CED4 transparent}
-.facet.scroll{scrollbar-width:thin;scrollbar-color:#C9CED4 transparent}
 .facet button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:14.5px;line-height:1.25}
 .facet button .bx{flex:none;width:16px;height:16px;border:1.5px solid #9AA1A9;border-radius:4px;display:grid;place-items:center}
 .facet button.on .bx{background:var(--signal);border-color:var(--signal)}
 .facet button.on .bx::after{content:"";width:8px;height:4px;border:2px solid var(--ink);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+#fMarca button{padding:6px 10px}
 #fMarca button.on{background:none;color:var(--ink);font-weight:700}
 #fMarca button.on:hover{background:var(--paper)}
 .facet button:hover{background:var(--paper)}
@@ -278,9 +266,7 @@ footer a{color:#fff}
   .wrap{grid-template-columns:1fr}
   .side{position:fixed;left:0;top:0;bottom:0;max-height:none;width:min(320px,88vw);z-index:55;border-radius:0;transform:translateX(-105%);transition:transform .25s}
   .side.on{transform:none}
-  .side{padding-top:0;height:auto;display:block;overflow:auto}
-  .side>section.grow>.facet{max-height:none;overflow:visible}
-  .side>section.grow:not(.rub)>.facet{max-height:300px;overflow:auto}
+  .side{padding-top:0;overflow:auto;will-change:auto}
   .side-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--card);margin:0 -16px 14px;padding:14px 16px;border-bottom:1px solid var(--line);z-index:1}
   .side-head b{font-size:20px;font-stretch:80%;font-weight:900}
   .side-foot{position:sticky;bottom:0;background:var(--card);margin:18px -16px 0;padding:12px 16px;border-top:1px solid var(--line)}
@@ -354,14 +340,9 @@ footer a{color:#fff}
 <div class="wrap">
   <aside class="side" id="side" aria-label="Filtros">
     <div class="side-head"><b>Filtros</b><button class="x" id="closeSide" aria-label="Cerrar filtros">×</button></div>
-    <section class="grow rub">
+    <section>
       <h3>Rubro</h3>
       <div class="facet" id="fRubro"></div>
-    </section>
-    <section class="grow">
-      <h3>Marca</h3>
-      <input class="mini-in" id="brandQ" type="search" placeholder="Buscar marca" aria-label="Buscar marca">
-      <div class="facet scroll" id="fMarca"></div>
     </section>
     <section>
       <h3>Moneda del precio</h3>
@@ -372,6 +353,11 @@ footer a{color:#fff}
     </section>
     <section>
       <button class="link-btn" id="reset">Borrar todos los filtros</button>
+    </section>
+    <section>
+      <h3>Marca</h3>
+      <input class="mini-in" id="brandQ" type="search" placeholder="Buscar marca" aria-label="Buscar marca">
+      <div class="facet" id="fMarca"></div>
     </section>
     <div class="side-foot"><button class="primary" id="seeRes">Ver productos</button></div>
   </aside>
@@ -826,6 +812,25 @@ let tt;function toast(h){const t=$('#toast');t.innerHTML=h+' <span>agregado al p
 saveCart();readURL();refresh();
 })();
 
+
+/* panel de filtros: acompaña el scroll en ambos sentidos, sin barras internas.
+   Al bajar se desplaza con la página hasta mostrar su final y ahí se queda;
+   al subir vuelve a desplazarse hasta pegarse debajo del encabezado. */
+(()=>{const side=document.getElementById('side'),wrap=side.parentElement,mq=matchMedia('(max-width:1000px)');
+let off=0,raf=0;const TOP=104,GAP=16;
+const run=()=>{raf=0;
+ if(mq.matches){off=0;side.style.removeProperty('--sy');return}
+ const H=side.offsetHeight,vh=innerHeight;
+ const now=side.getBoundingClientRect().top;       /* dónde está ahora (ya se movió con la página) */
+ const nat=now-off;                                 /* dónde estaría sin desplazamiento */
+ const wr=wrap.getBoundingClientRect(),pb=parseFloat(getComputedStyle(wrap).paddingBottom)||0;
+ const maxOff=Math.max(0,wr.bottom-pb-nat-H);
+ const lo=Math.min(TOP,vh-GAP-H);
+ const top=Math.max(lo,Math.min(TOP,now));
+ off=Math.max(0,Math.min(maxOff,top-nat));
+ side.style.setProperty('--sy',off+'px')};
+const q=()=>{if(!raf)raf=requestAnimationFrame(run)};
+addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new ResizeObserver(q).observe(side);new ResizeObserver(q).observe(wrap);mq.addEventListener('change',q);q()})();
 </script>
 </body>
 </html>
