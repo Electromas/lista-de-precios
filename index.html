@@ -228,9 +228,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .remember label{flex-direction:row!important;align-items:center;gap:10px!important;font-weight:600!important;cursor:pointer}
 .remember input{width:20px;height:20px;accent-color:var(--ink);margin:0}
 .remember .link-btn{font-size:13px}
-.final{margin-top:14px;border:1px solid #BFE5CC;background:#F1FAF4;border-radius:var(--r-md);padding:14px 16px;font-size:14.5px;line-height:1.45}
-.final b{display:block;margin-bottom:4px;font-size:15px}
-.final[hidden]{display:none}
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;align-items:center}
 .nav .primary{width:auto;padding:0 28px;margin:0}
 .sellers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -365,7 +362,7 @@ footer a{color:#fff}
       <div class="facet" id="fRubro"></div>
     </section>
     <section>
-      <h3>Moneda del precio</h3>
+      <h3 id="monH">Moneda del precio</h3>
       <div class="seg" id="fMon">
         <button data-v="-1" class="on">Todas</button><button data-v="0">Pesos</button><button data-v="1">Dólares</button>
       </div>
@@ -489,7 +486,8 @@ const RUBROS={'ILUMIN':'Iluminación','ILUMINACION':'Iluminación','ILUMINACIÓN
 const cap=s=>s?s.toLowerCase().replace(/(^|[\s/(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):'';
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 async function load(){
-  const [csvT,meta]=await Promise.all([fetch('data/lista.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('data/meta.json',{cache:'no-cache'}).then(r=>r.json())]);
+  const [csvT,meta,cfg]=await Promise.all([fetch('data/lista.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('data/meta.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/config.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const tc=+(cfg&&cfg.dolar)||0;   // dólar de la empresa: si está cargado, todos los precios se muestran en pesos
   let fecha='';const lines=csvT.replace(/^\uFEFF/,'');let body=lines;
   if(lines.startsWith('#')){const nl=lines.indexOf('\n');fecha=(lines.slice(0,nl).match(/fecha=([^\s]+)/)||[])[1]||'';body=lines.slice(nl+1)}
   const rows=parseCSV(body);const H=rows.shift().map(h=>h.trim().toLowerCase());const ix=n=>H.indexOf(n);
@@ -502,10 +500,11 @@ async function load(){
     const marca=((ci.b>=0&&x[ci.b])||(mt&&mt[0])||'').trim();
     let iva=ci.i>=0?parseFloat(String(x[ci.i]).replace(',','.')):NaN;if(!(iva>=0))iva=mt?mt[1]:21;
     const rub=(x[ci.r]||'').trim(), rd=RUBROS[rub.toUpperCase()]||cap(rub)||'Otros';
-    const mon=/u\$?s?d|u\$d|dolar/i.test(x[ci.m]||'')?1:0;
-    p.push([code,(x[ci.n]||'').trim(),id(marca,b,bi),id(rd,r,ri),id(cap((x[ci.s]||'').trim()),s,si),Math.round(price*100)/100,mon,iva,mt?mt[2]:'',mt?mt[3]:2,mt?mt[4]:'',(x[ci.f]||'').trim()]);
+    let mon=/u\$?s?d|u\$d|dolar/i.test(x[ci.m]||'')?1:0, pr=price;
+    if(mon&&tc>0){pr=price*tc;mon=0}
+    p.push([code,(x[ci.n]||'').trim(),id(marca,b,bi),id(rd,r,ri),id(cap((x[ci.s]||'').trim()),s,si),Math.round(pr*100)/100,mon,iva,mt?mt[2]:'',mt?mt[3]:2,mt?mt[4]:'',(x[ci.f]||'').trim()]);
   }
-  return {b,r,s,g:meta.g,p,fecha};
+  return {b,r,s,g:meta.g,p,fecha,tc};
 }
 let D;
 try{D=await load()}catch(e){const local=location.protocol==='file:';document.getElementById('list').innerHTML=local?'<div class="empty"><h2>Esta versión se ve publicada en internet</h2><p>Abrila desde <b>electromas.github.io/lista-de-precios</b>. Desde la carpeta de la compu el navegador no deja leer la lista.</p></div>':'<div class="empty"><h2>No pudimos cargar la lista de precios</h2><p>Revisá tu conexión y volvé a cargar la página. Si sigue sin aparecer, escribinos por WhatsApp.</p></div>';return}
@@ -556,7 +555,9 @@ const st={q:'',rub:-1,brands:new Set(),mon:-1,photo:false,sort:'rel',view:store.
 let res=[], shown=0;
 const PAGE=40;
 
-$('#fecha').textContent=D.fecha;$('#yr').textContent=new Date().getFullYear();
+$('#fecha').textContent=D.fecha;
+if(D.tc){$('#monH').style.display='none';$('#fMon').style.display='none'}
+const USDNOTE=D.tc?'':' Los importes en dólares se convierten a pesos según la cotización que te indique tu vendedor.';$('#yr').textContent=new Date().getFullYear();
 
 function match(i,skip){
   const p=P[i];
@@ -737,7 +738,7 @@ function drawCart(){
   const t=totals();
   const lines=[];
   [0,1].forEach(m=>{if(t[m].n)lines.push(`<div class="trow"><span>Subtotal en ${m?'dólares':'pesos'} s/IVA</span><span class="num">${money(t[m].n,m)}</span></div><div class="trow"><span>IVA</span><span class="num">${money(t[m].i,m)}</span></div><div class="trow big"><span>Total ${m?'USD':'$'} con IVA</span><span class="num">${money(t[m].n+t[m].i,m)}</span></div>`)});
-  $('#cartTotals').innerHTML=lines.join('<div style="height:8px"></div>')+`<p class="note">Los productos en dólares se pasan a pesos según la cotización que te indique tu vendedor. No se paga en la página.</p><button class="primary" id="goCk">Contactar</button><button class="link-btn" id="empty" style="margin-top:10px">Vaciar pedido</button>`;
+  $('#cartTotals').innerHTML=lines.join('<div style="height:8px"></div>')+`<p class="note">${D.tc?'Precios en pesos.':'Los productos en dólares se pasan a pesos según la cotización que te indique tu vendedor.'} No se paga en la página.</p><button class="primary" id="goCk">Contactar</button><button class="link-btn" id="empty" style="margin-top:10px">Vaciar pedido</button>`;
   $('#goCk').onclick=()=>{closeCart();openCk()};
   $('#empty').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){cart.clear();saveCart();drawCart();refreshRowsBtns()}else{b.dataset.sure='1';b.textContent='Tocá de nuevo para vaciar el pedido';b.style.color='#B42318';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Vaciar pedido';b.style.color=''}},3500)}};
 }
@@ -836,42 +837,26 @@ function buildDoc(){
    <table><thead><tr><th>Cód. fabricante</th><th>Producto</th><th class="r">Cant.</th><th class="r">Precio s/IVA</th><th class="r">IVA</th><th class="r">Subtotal s/IVA</th></tr></thead><tbody>${rows}</tbody></table>
    <div class="sum"><table>${sums}</table></div>
    ${cli.obs?`<p style="font-size:14px;margin-top:12px"><b>Comentarios:</b> ${esc(cli.obs)}</p>`:''}
-   <div class="fine">Pedido sin valor fiscal. Precios de la lista del ${D.fecha}, sujetos a confirmación de stock. Los importes en dólares se convierten a pesos según la cotización que te indique tu vendedor. No se paga en esta página: tu vendedor te contacta para confirmar el pedido, la forma de pago y la entrega.</div>`;
+   <div class="fine">Pedido sin valor fiscal. Precios de la lista del ${D.fecha}, sujetos a confirmación de stock.${USDNOTE} No se paga en esta página: tu vendedor te contacta para confirmar el pedido, la forma de pago y la entrega.</div>`;
   const first=s[0]?s[1].split(' ')[0]:'ElectroMás';
-  $('#send').innerHTML=`<button class="wa" id="sendWa" disabled>${WA_ICON}<span>Preparando el PDF…</span></button>
-    <button class="secondary" id="sendMail" disabled>Enviar por email</button>
-    <button class="secondary" id="pdf" disabled>Descargar PDF</button>
-    <div class="final" id="final" hidden></div>`;
-  pdfFile=null;
-  makePDF(s,t,fecha).then(file=>{
-    pdfFile=file;if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(file);
-    const w=$('#sendWa');if(!w)return;w.disabled=false;w.querySelector('span').textContent=`Enviar pedido a ${first} por WhatsApp`;
-    $('#sendMail').disabled=false;$('#pdf').disabled=false;
-  }).catch(()=>{const w=$('#sendWa');if(w){w.querySelector('span').textContent='No se pudo preparar el PDF';}$('#final').hidden=false;$('#final').innerHTML='<b>No pudimos generar el PDF.</b>Revisá tu conexión y tocá "Volver" y "Ver pedido" otra vez.'});
-  $('#sendWa').onclick=()=>{
-    if(!pdfFile)return;
-    download();
-    const url='https://wa.me/'+s[3]+'?text='+encodeURIComponent(waText(s,t,fecha));
-    window.open(url,'_blank','noopener');
-    const share=navigator.canShare&&navigator.canShare({files:[pdfFile]});
-    $('#final').hidden=false;
-    $('#final').innerHTML=`<b>Último paso: adjuntá el PDF en el chat</b>Se descargó <b style="display:inline;font-size:inherit;margin:0">${esc(pdfFile.name)}</b> y se abrió WhatsApp con ${esc(s[0]?s[1]:'ElectroMás')}. En el chat tocá el clip 📎 → <i>Documento</i>, elegí ese archivo y envialo.`+
-      (share?`<div style="margin-top:10px"><button class="secondary" id="sharePdf">Compartir el PDF por WhatsApp</button></div>`:'');
-    if(share)$('#sharePdf').onclick=()=>navigator.share({files:[pdfFile],title:'Pedido '+quoteNo,text:`Pedido ${quoteNo} para ${s[1]}`}).catch(()=>{});
-  };
-  $('#sendMail').onclick=()=>{
-    if(!pdfFile)return;download();
-    location.href='mailto:'+s[4]+'?subject='+encodeURIComponent('Pedido '+quoteNo+' – '+cli.nombre)+'&body='+encodeURIComponent(waText(s,t,fecha));
-    $('#final').hidden=false;$('#final').innerHTML=`<b>Último paso: adjuntá el PDF en el mail</b>Se descargó <b style="display:inline;font-size:inherit;margin:0">${esc(pdfFile.name)}</b>. Adjuntalo en el mail antes de enviarlo.`;
-  };
-  $('#pdf').onclick=download;
+  const msg=waText(s,t,fecha);
+  const url='https://wa.me/'+s[3]+'?text='+encodeURIComponent(msg);
+  const mail='mailto:'+s[4]+'?subject='+encodeURIComponent('Pedido '+quoteNo+' – '+cli.nombre)+'&body='+encodeURIComponent(msg);
+  $('#send').innerHTML=`<a class="wa" href="${url}" target="_blank" rel="noopener">${WA_ICON}Enviar pedido a ${esc(first)} por WhatsApp</a>
+    <a class="secondary" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="${mail}">Enviar por email</a>
+    <button class="secondary" id="pdf">Descargar PDF</button>`;
+  $('#pdf').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;btn.textContent='Preparando…';
+    try{pdfFile=await makePDF(s,t,fecha);if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(pdfFile);download();btn.textContent='Descargar PDF'}
+    catch(err){btn.textContent='No se pudo generar el PDF'}btn.disabled=false};
 }
 function download(){if(!pdfFile)return;const a=document.createElement('a');a.href=pdfUrl;a.download=pdfFile.name;document.body.appendChild(a);a.click();a.remove()}
 function waText(s,t,fecha){
   const dir=direccion(cli);
-  const L=[`Hola${s[0]?' '+s[1].split(' ')[0]:''}! Te envío mi pedido N.º ${quoteNo} (${fecha}). Te adjunto el PDF con el detalle.`,'',`Cliente: ${cli.nombre}${cli.empresa?' – '+cli.empresa:''}`,`CUIT/CUIL: ${cli.cuit}`,`Celular: ${cli.tel}`,`Email: ${cli.email}`,`Entrega: ${cli.entrega}${dir?' – '+dir:''}`,'',`Productos: ${cart.size}`];
-  [0,1].forEach(m=>{if(t[m].n)L.push(`Total ${m?'USD':'$'} con IVA: ${money(t[m].n+t[m].i,m)}`)});
+  const L=[`Hola${s[0]?' '+s[1].split(' ')[0]:''}! Te envío mi pedido N.º ${quoteNo} (${fecha}).`,'',`Cliente: ${cli.nombre}${cli.empresa?' – '+cli.empresa:''}`,`CUIT/CUIL: ${cli.cuit}`,`Celular: ${cli.tel}`,`Email: ${cli.email}`,`Entrega: ${cli.entrega}${dir?' – '+dir:''}`,'','Productos:'];
+  cart.forEach((q,c)=>{const p=P[byCode.get(c)];L.push(`• ${q} x ${p[11]?p[11]+' – ':''}${p[1]}${B[p[2]]?' ('+B[p[2]]+')':''} – ${money(p[5],p[6])} c/u s/IVA`)});
+  L.push('');[0,1].forEach(m=>{if(t[m].n)L.push(`Total ${m?'USD':'$'} con IVA: ${money(t[m].n+t[m].i,m)} (s/IVA ${money(t[m].n,m)})`)});
   if(cli.obs)L.push('','Comentarios: '+cli.obs);
+  L.push('','Precios de la lista del '+D.fecha+'.');
   return L.join('\n');
 }
 
@@ -927,7 +912,7 @@ async function makePDF(s,t,fecha){
   if(cli.obs){para('Comentarios: '+cli.obs,9.5,INK);y+=2}
   if(y>H-34){doc.addPage();y=20}
   doc.setDrawColor(...LINE);doc.setLineDashPattern([1,1],0);doc.setLineWidth(.3);doc.line(M,y,W-M,y);doc.setLineDashPattern([],0);y+=5;
-  para(`Pedido sin valor fiscal. Precios de la lista del ${D.fecha}, sujetos a confirmación de stock. Los importes en dólares se convierten a pesos según la cotización que te indique tu vendedor. No se paga en esta página: tu vendedor te contacta para confirmar el pedido, la forma de pago y la entrega.`,8,MID);
+  para(`Pedido sin valor fiscal. Precios de la lista del ${D.fecha}, sujetos a confirmación de stock.${USDNOTE} No se paga en esta página: tu vendedor te contacta para confirmar el pedido, la forma de pago y la entrega.`,8,MID);
   // pie de cada página
   const n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MID);
