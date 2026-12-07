@@ -63,12 +63,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stripe{height:7px;background:repeating-linear-gradient(-45deg,var(--signal) 0 14px,var(--carbon) 14px 28px)}
 
 /* ---------- franja de bienvenida ---------- */
-.lead{max-width:1440px;margin:0 auto;padding:26px 24px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.lead{max-width:1440px;margin:0 auto;padding:26px 24px 4px}
 .lead h1{margin:0;font-stretch:68%;font-weight:900;font-size:clamp(34px,4.6vw,58px);line-height:.95;letter-spacing:-.5px;text-transform:uppercase}
 .lead h1 em{font-style:normal;display:block;font-size:.5em;font-weight:700;letter-spacing:0;text-transform:none;font-stretch:90%;color:var(--mid);margin-top:8px}
 .lead-facts{display:flex;gap:26px;color:var(--mid);font-size:14px}
-.lead-note{max-width:470px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--signal);border-radius:var(--r-md);padding:12px 16px;font-size:14px;line-height:1.45;color:var(--ink)}
-.lead-note b{display:block;font-size:15.5px;margin-bottom:2px}
+.lead-note{flex:1 1 380px;min-width:0;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--signal);border-radius:var(--r-sm);padding:7px 14px;font-size:13.5px;line-height:1.35;color:var(--ink);min-height:40px}
+.lead-note svg{flex:none;width:22px;height:22px;color:#B58700}
+.lead-note b{display:block;font-size:14px}
 .lead-note .lk{border:0;background:none;padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit}
 .price .net{display:block;margin-top:3px;font-size:13px;font-weight:800;color:#13693A}
 .price .net:empty{display:none}
@@ -83,11 +84,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lead-facts b{display:block;color:var(--ink);font-size:22px;font-stretch:80%;font-weight:800}
 
 /* ---------- estructura ---------- */
-.wrap{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:272px 1fr;gap:24px;padding:16px 24px 60px;align-items:start}
+.wrap{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:272px 1fr;gap:14px 24px;padding:16px 24px 60px;align-items:start}
 .side{position:sticky;top:104px;height:var(--sideH,calc(100vh - 120px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#C9CED4 transparent;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 16px}
 .side::-webkit-scrollbar{width:8px}.side::-webkit-scrollbar-thumb{background:#C9CED4;border-radius:8px}
 .side h3{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--mid);font-stretch:90%}
 .side section+section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.side section.first{margin-top:0;padding-top:0;border-top:0}
+.side section[hidden]{display:none}
 .facet{display:flex;flex-direction:column;gap:2px}
 .facet button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:14.5px;line-height:1.25}
 .facet button .bx{flex:none;width:16px;height:16px;border:1.5px solid #9AA1A9;border-radius:4px;display:grid;place-items:center}
@@ -110,13 +113,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .link-btn{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:14px}
 
 /* ---------- barra de resultados ---------- */
-.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;min-height:40px}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px}
 .bar .sel{position:relative}
 .bar select{appearance:none;-webkit-appearance:none;padding-right:34px!important;cursor:pointer;font-weight:600}
 .bar .sel::after{content:"";position:absolute;right:13px;top:15px;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);pointer-events:none}
 .bar .count{font-size:15px;color:var(--mid)}
 .bar .count b{color:var(--ink);font-size:20px;font-stretch:80%;font-weight:800}
-.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chips{display:none!important}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border:0;border-radius:20px;padding:5px 12px;font-size:13px;cursor:pointer}
 .chip::after{content:"×";color:var(--signal);font-size:16px;line-height:1}
 .bar select{height:38px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:0 12px}
@@ -298,6 +301,7 @@ footer a{color:#fff}
   .side-foot .primary{margin:0}
   .sk{grid-template-columns:76px 1fr}.sk .a{width:76px;height:76px}.sk>div:last-child{display:none}
   .filters-btn{display:inline-block}
+  .lead-note{flex-basis:100%;order:-1}
   .top-in{grid-template-columns:auto 1fr auto;gap:12px;padding:10px 16px}
   .brand-txt{display:none}
   .brand img{width:46px;height:46px}
@@ -365,10 +369,24 @@ footer a{color:#fff}
 
 <div class="lead">
   <h1>Lista de precios<em>Precios de lista sin IVA, actualizados al <span id="fecha"></span></em></h1>
-  <div class="lead-note" id="leadNote"></div>
 </div>
 
 <div class="wrap">
+  <div class="bar">
+      <button class="filters-btn" id="openFilters">Filtros</button>
+      <div class="lead-note" id="leadNote"></div>
+      <div class="chips" id="chips" hidden></div>
+      <button class="secondary" id="dl" style="height:38px;padding:0 14px" title="Descarga los productos que estás viendo, con los filtros aplicados">Descargar Excel</button>
+      <span class="sel"><select id="sort" aria-label="Ordenar">
+        <option value="rel">Más relevantes</option>
+        <option value="az">Nombre A–Z</option>
+        <option value="pa">Menor precio</option>
+        <option value="pd">Mayor precio</option>
+      </select></span>
+      <div class="seg" style="width:150px" id="view">
+        <button data-v="list" class="on">Lista</button><button data-v="grid">Grilla</button>
+      </div>
+    </div>
   <aside class="side" id="side" aria-label="Filtros">
     <div class="side-head"><b>Filtros</b><button class="x" id="closeSide" aria-label="Cerrar filtros">×</button></div>
     <section id="monSec">
@@ -390,20 +408,6 @@ footer a{color:#fff}
   </aside>
 
   <main>
-    <div class="bar">
-      <button class="filters-btn" id="openFilters">Filtros</button>
-      <div class="chips" id="chips"></div>
-      <button class="secondary" id="dl" style="height:38px;padding:0 14px" title="Descarga los productos que estás viendo, con los filtros aplicados">Descargar Excel</button>
-      <span class="sel"><select id="sort" aria-label="Ordenar">
-        <option value="rel">Más relevantes</option>
-        <option value="az">Nombre A–Z</option>
-        <option value="pa">Menor precio</option>
-        <option value="pd">Mayor precio</option>
-      </select></span>
-      <div class="seg" style="width:150px" id="view">
-        <button data-v="list" class="on">Lista</button><button data-v="grid">Grilla</button>
-      </div>
-    </div>
     <div class="list" id="list" aria-busy="true"><div class="sk" aria-hidden="true"><i class="a"></i><div><i class="b"></i><i class="c"></i><i class="d"></i></div><div><i class="e"></i></div></div><div class="sk" aria-hidden="true"><i class="a"></i><div><i class="b"></i><i class="c"></i><i class="d"></i></div><div><i class="e"></i></div></div><div class="sk" aria-hidden="true"><i class="a"></i><div><i class="b"></i><i class="c"></i><i class="d"></i></div><div><i class="e"></i></div></div><div class="sk" aria-hidden="true"><i class="a"></i><div><i class="b"></i><i class="c"></i><i class="d"></i></div><div><i class="e"></i></div></div><div class="sk" aria-hidden="true"><i class="a"></i><div><i class="b"></i><i class="c"></i><i class="d"></i></div><div><i class="e"></i></div></div><div class="sk" aria-hidden="true"><i class="a"></i><div><i class="b"></i><i class="c"></i><i class="d"></i></div><div><i class="e"></i></div></div></div>
     <div class="sentinel" id="sentinel"></div>
     <div class="more-note" id="moreNote"></div>
@@ -550,8 +554,9 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 let disc=+store.get('em_desc',0)||0; if(!(disc>0&&disc<100))disc=0;
 const pct=v=>String(+v.toFixed(2)).replace('.',',')+'%';
 const net=v=>v*(1-disc/100);
-function leadNote(){$('#leadNote').innerHTML=disc?`<b>Tu descuento del ${pct(disc)} ya está aplicado</b>Los precios grandes son de lista. Debajo de cada uno ves tu precio con descuento, y el pedido se calcula con él. <button class="lk" data-opencart>Cambiar descuento</button>`
-  :`<b>Estos son precios de lista</b>Sobre estos precios se aplica tu descuento de cliente. Consultalo con tu vendedor o cargalo en <button class="lk" data-opencart>tu pedido</button> para ver los precios con descuento.`}
+const TAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
+function leadNote(){$('#leadNote').innerHTML=TAG+(disc?`<span><b>Tu descuento del ${pct(disc)} ya está aplicado</b>Debajo de cada precio de lista ves tu precio con descuento. <button class="lk" data-opencart>Cambiar descuento</button></span>`
+  :`<span><b>Estos son precios de lista</b>Consultá tu descuento de cliente con tu vendedor o cargalo en <button class="lk" data-opencart>tu pedido</button>.</span>`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-opencart]'))openCart()});
 
 // índice de búsqueda
@@ -575,7 +580,8 @@ let res=[], shown=0;
 const PAGE=40;
 
 $('#fecha').textContent=D.fecha;leadNote();
-if(D.tc)$('#monSec').style.display='none';
+if(D.tc)$('#monSec').hidden=true;
+{const f=$$('#side section').find(x=>!x.hidden);f&&f.classList.add('first')}
 const USDNOTE=D.tc?'':' Los importes en dólares se convierten a pesos según la cotización que te indique tu vendedor.';$('#yr').textContent=new Date().getFullYear();
 
 function match(i,skip){
@@ -973,11 +979,12 @@ saveCart();readURL();refresh();
 /* panel de filtros: queda quieto al costado; se desplaza solo con el mouse encima.
    Su alto se ajusta para que siempre entre completo en la pantalla. */
 (()=>{const side=document.getElementById('side'),wrap=side.parentElement,mq=matchMedia('(max-width:1000px)');let raf=0;
+const bar=document.querySelector('.wrap>.bar');
 const fit=()=>{raf=0;if(mq.matches){side.style.removeProperty('--sideH');return}
- const top=Math.max(104,wrap.getBoundingClientRect().top+parseFloat(getComputedStyle(wrap).paddingTop));
+ const top=Math.max(104,side.getBoundingClientRect().top);
  side.style.setProperty('--sideH',Math.max(240,innerHeight-top-16)+'px')};
 const q=()=>{if(!raf)raf=requestAnimationFrame(fit)};
-addEventListener('scroll',q,{passive:true});addEventListener('resize',q);mq.addEventListener('change',q);fit()})();
+addEventListener('scroll',q,{passive:true});addEventListener('resize',q);mq.addEventListener('change',q);new ResizeObserver(q).observe(bar);new ResizeObserver(q).observe(document.querySelector('.lead'));fit()})();
 </script>
 </body>
 </html>
