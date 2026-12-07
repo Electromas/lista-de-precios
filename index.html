@@ -67,12 +67,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lead h1{margin:0;font-stretch:68%;font-weight:900;font-size:clamp(34px,4.6vw,58px);line-height:.95;letter-spacing:-.5px;text-transform:uppercase}
 .lead h1 em{font-style:normal;display:block;font-size:.5em;font-weight:700;letter-spacing:0;text-transform:none;font-stretch:90%;color:var(--mid);margin-top:8px}
 .lead-facts{display:flex;gap:26px;color:var(--mid);font-size:14px}
-.lead-note{flex:1 1 380px;min-width:0;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--signal);border-radius:var(--r-sm);padding:7px 14px;font-size:13.5px;line-height:1.35;color:var(--ink);min-height:40px}
-.lead-note svg{flex:none;width:22px;height:22px;color:#B58700}
-.lead-note b{display:block;font-size:14px}
+.lead-note{flex:1 1 300px;min-width:0;border-left:4px solid var(--signal);padding:2px 0 2px 12px;font-size:13.5px;line-height:1.35;color:var(--mid)}
+.lead-note b{display:block;font-size:15px;color:var(--ink)}
+.dbox{flex:none;display:flex;align-items:center;height:38px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:0 4px 0 12px;gap:6px;cursor:text;font-size:14px;font-weight:600;color:var(--mid)}
+.dbox:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.dbox input{width:46px;height:30px;border:0;background:transparent;font-size:16px;font-weight:800;text-align:right;color:var(--ink);padding:0}
+.dbox input:focus{outline:none}
+.dbox i{font-style:normal;font-weight:800;color:var(--ink);padding-right:8px}
+.dbox.on{background:#FFF4CC;border-color:#E2B100;color:var(--ink)}
 .lead-note .lk{border:0;background:none;padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit}
-.price .net{display:block;margin-top:3px;font-size:13px;font-weight:800;color:#13693A}
-.price .net:empty{display:none}
+.price small s{white-space:nowrap}
+.price .off{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:#E3F4EA;color:#13693A;font-size:11.5px;font-weight:800;line-height:18px}
 .disc{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;margin-bottom:12px;background:#fff}
 .disc label{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14.5px;cursor:pointer}
 .disc input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);margin:0}
@@ -301,7 +306,11 @@ footer a{color:#fff}
   .side-foot .primary{margin:0}
   .sk{grid-template-columns:76px 1fr}.sk .a{width:76px;height:76px}.sk>div:last-child{display:none}
   .filters-btn{display:inline-block}
-  .lead-note{flex-basis:100%;order:-1}
+  .lead-note{flex-basis:100%;order:-2}
+  .price small{white-space:nowrap}
+  .price .off{margin-left:4px}
+  .dbox{order:-1;flex:1 1 100%}
+  .dbox input{flex:1}
   .top-in{grid-template-columns:auto 1fr auto;gap:12px;padding:10px 16px}
   .brand-txt{display:none}
   .brand img{width:46px;height:46px}
@@ -375,6 +384,7 @@ footer a{color:#fff}
   <div class="bar">
       <button class="filters-btn" id="openFilters">Filtros</button>
       <div class="lead-note" id="leadNote"></div>
+      <label class="dbox" id="dbox" for="discTop">Mi descuento<input id="discTop" inputmode="decimal" maxlength="5" placeholder="0" aria-label="Mi descuento de cliente, en porcentaje"><i>%</i></label>
       <div class="chips" id="chips" hidden></div>
       <button class="secondary" id="dl" style="height:38px;padding:0 14px" title="Descarga los productos que estás viendo, con los filtros aplicados">Descargar Excel</button>
       <span class="sel"><select id="sort" aria-label="Ordenar">
@@ -554,9 +564,12 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 let disc=+store.get('em_desc',0)||0; if(!(disc>0&&disc<100))disc=0;
 const pct=v=>String(+v.toFixed(2)).replace('.',',')+'%';
 const net=v=>v*(1-disc/100);
-const TAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
-function leadNote(){$('#leadNote').innerHTML=TAG+(disc?`<span><b>Tu descuento del ${pct(disc)} ya está aplicado</b>Debajo de cada precio de lista ves tu precio con descuento. <button class="lk" data-opencart>Cambiar descuento</button></span>`
-  :`<span><b>Estos son precios de lista</b>Consultá tu descuento de cliente con tu vendedor o cargalo en <button class="lk" data-opencart>tu pedido</button>.</span>`)}
+function leadNote(){
+  const inp=$('#discTop');if(document.activeElement!==inp)inp.value=disc?String(disc).replace('.',','):'';
+  $('#dbox').classList.toggle('on',!!disc);
+  $('#leadNote').innerHTML=disc?`<b>Precios con tu descuento del ${pct(disc)}</b>Tu vendedor lo confirma al recibir el pedido.`
+    :`<b>Precios de lista sin IVA</b>¿Sos cliente? Escribí tu descuento y ves tus precios.`}
+$('#discTop').addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));setDisc(v>0&&v<100?v:0)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-opencart]'))openCart()});
 
 // índice de búsqueda
@@ -636,7 +649,7 @@ function rowHTML(i){
       ${p[11]?`<div class="codes"><span>Cód. fabricante <b>${esc(p[11])}</b></span></div>`:''}
     </div>
     <div class="buy">
-      <div class="price"><small>Precio de lista s/IVA</small><strong class="num">${money(p[5],p[6])}</strong><span class="iva num">IVA ${String(p[7]).replace('.',',')}% · con IVA ${money(iva,p[6])}</span><span class="net num">${disc?`Con tu ${pct(disc)}: ${money(net(p[5]),p[6])} s/IVA`:''}</span></div>
+      <div class="price">${priceHTML(p)}</div>
       <div class="acts">
         <div class="stepper"><button data-dec aria-label="Restar">−</button><input class="num" value="1" inputmode="numeric" aria-label="Cantidad"><button data-inc aria-label="Sumar">+</button></div>
         <button class="add ${q?'done':''}" data-add="${i}">${q?`En el pedido (${q})`:'Agregar'}</button>
@@ -759,7 +772,10 @@ function sumRows(t){
     out.push(['IVA'+sx,money(t[m].i,m)],[`Total ${m?'USD':'$'} con IVA`,money(t[m].x+t[m].i,m),'tot'])});
   return out;
 }
-function paintNet(){$$('#list .row').forEach(r=>{const p=P[+r.dataset.i],el=r.querySelector('.net');if(el)el.textContent=disc?`Con tu ${pct(disc)}: ${money(net(p[5]),p[6])} s/IVA`:''})}
+function priceHTML(p){
+  if(!disc)return `<small>Precio de lista s/IVA</small><strong class="num">${money(p[5],p[6])}</strong><span class="iva num">IVA ${String(p[7]).replace('.',',')}% · con IVA ${money(p[5]*(1+p[7]/100),p[6])}</span>`;
+  const x=net(p[5]);return `<small class="num"><s>${money(p[5],p[6])}</s><span class="off">−${pct(disc)}</span></small><strong class="num">${money(x,p[6])}</strong><span class="iva num">Tu precio s/IVA · con IVA ${money(x*(1+p[7]/100),p[6])}</span>`}
+function paintNet(){$$('#list .row').forEach(r=>{const el=r.querySelector('.price');if(el)el.innerHTML=priceHTML(P[+r.dataset.i])})}
 function drawCart(){
   const it=$('#cartItems');
   if(!cart.size){it.innerHTML=`<div class="empty" style="margin-top:16px"><h2>Tu pedido está vacío</h2><p>Buscá productos y tocá "Agregar". Después se lo enviás a tu vendedor.</p></div>`;$('#cartTotals').innerHTML='';return}
@@ -780,7 +796,8 @@ function drawCart(){
 }
 function drawTots(){const t=totals();$('#tots').innerHTML=sumRows(t).map(([a,b,k])=>k==='gap'?'<div style="height:8px"></div>':`<div class="trow ${k==='tot'?'big':k==='dsc'?'dsc':''}"><span>${esc(a)}</span><span class="num">${esc(b)}</span></div>`).join('');
   $$('#cartItems .ci').forEach(r=>{const c=r.dataset.c,p=P[byCode.get(c)],q=cart.get(c);r.querySelector('.t').innerHTML=money(p[5]*q,p[6])+(disc?`<div style="font-size:12.5px;color:#13693A">${money(net(p[5]*q),p[6])}</div>`:'')})}
-function setDisc(v){disc=v;store.set('em_desc',v);drawTots();paintNet();leadNote()}
+function setDisc(v){disc=v;store.set('em_desc',v);if($('#tots'))drawTots();paintNet();leadNote();
+  const on=$('#discOn'),row=$('#discRow'),ip=$('#discPct');if(on){on.checked=!!v||document.activeElement===ip;row.hidden=!on.checked}if(ip&&document.activeElement!==ip)ip.value=v?String(v).replace('.',','):''}
 function refreshRowsBtns(){$$('#list [data-add]').forEach(b=>{const c=P[+b.dataset.add][0],q=cart.get(c);b.classList.toggle('done',!!q);b.textContent=q?`En el pedido (${q})`:'Agregar'})}
 $('#cartItems').addEventListener('click',e=>{const r=e.target.closest('.ci');if(!r)return;const c=r.dataset.c;
   if(e.target.closest('[data-rm]'))cart.delete(c);
@@ -965,8 +982,8 @@ async function makePDF(s,t,fecha){
 
 $('#dl').onclick=()=>{
   const sep=';', q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const out=[['Código fabricante','Producto','Marca','Rubro','Subrubro','Moneda','Precio de lista s/IVA','IVA %','Precio de lista c/IVA'].map(q).join(sep)];
-  for(const i of res){const p=P[i];out.push([p[11],p[1],B[p[2]],R[p[3]],S[p[4]],p[6]?'USD':'$',nf.format(p[5]),String(p[7]).replace('.',','),nf.format(p[5]*(1+p[7]/100))].map(q).join(sep))}
+  const out=[['Código fabricante','Producto','Marca','Rubro','Subrubro','Moneda','Precio de lista s/IVA','IVA %','Precio de lista c/IVA',...(disc?[`Tu precio s/IVA (-${pct(disc)})`,`Tu precio c/IVA (-${pct(disc)})`]:[])].map(q).join(sep)];
+  for(const i of res){const p=P[i];out.push([p[11],p[1],B[p[2]],R[p[3]],S[p[4]],p[6]?'USD':'$',nf.format(p[5]),String(p[7]).replace('.',','),nf.format(p[5]*(1+p[7]/100)),...(disc?[nf.format(net(p[5])),nf.format(net(p[5])*(1+p[7]/100))]:[])].map(q).join(sep))}
   const blob=new Blob(['\uFEFF'+out.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Lista de precios ElectroMas '+D.fecha.replace(/\//g,'-')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 };
