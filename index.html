@@ -377,7 +377,7 @@ footer a{color:#fff}
 </header>
 
 <div class="lead">
-  <h1>Lista de precios<em>Precios de lista sin IVA, actualizados al <span id="fecha"></span></em></h1>
+  <h1>Lista de precios<em>Precios de referencia sin IVA, actualizados al <span id="fecha"></span></em></h1>
 </div>
 
 <div class="wrap">
@@ -429,9 +429,9 @@ footer a{color:#fff}
     <div><h4>ElectroMás SRL</h4>Balcarce 1459, Rosario<br>Nave 16, Km 300 autopista Rosario–Córdoba, Funes</div>
     <div><h4>WhatsApp</h4>Rosario <a href="https://wa.me/5493413381160" target="_blank" rel="noopener">+54 9 341 338-1160</a><br>Funes <a href="https://wa.me/5493412470590" target="_blank" rel="noopener">+54 9 341 247-0590</a></div>
     <div><h4>Teléfonos</h4>341 425-9318 · 341 421-8543 · 341 421-4275<br><a href="mailto:ventas@electro-mas.com.ar">ventas@electro-mas.com.ar</a></div>
-    <div><h4>Cómo comprar</h4>Armá tu pedido, elegí tu vendedor y enviáselo por WhatsApp. No se paga en la página: el vendedor te confirma stock, pago y entrega.</div>
+    <div><h4>Cómo comprar</h4>Armá tu pedido, elegí tu vendedor y enviáselo por WhatsApp. No se paga en la página: el vendedor te confirma los precios finales, el pago y la entrega.</div>
   </div>
-  <div class="legal">Precios sin IVA, sujetos a modificación sin previo aviso. Las imágenes son ilustrativas cuando así se indica. © <span id="yr"></span> ElectroMás SRL.
+  <div class="legal">Precios de referencia sin IVA, sujetos a modificaciones sin previo aviso. Consultá los precios finales con tu vendedor. Las imágenes son ilustrativas cuando así se indica. © <span id="yr"></span> ElectroMás SRL.
   </div>
 </footer>
 
@@ -567,8 +567,8 @@ const net=v=>v*(1-disc/100);
 function leadNote(){
   const inp=$('#discTop');if(document.activeElement!==inp)inp.value=disc?String(disc).replace('.',','):'';
   $('#dbox').classList.toggle('on',!!disc);
-  $('#leadNote').innerHTML=disc?`<b>Precios con tu descuento del ${pct(disc)}</b>Tu vendedor lo confirma al recibir el pedido.`
-    :`<b>Precios de lista sin IVA</b>¿Sos cliente? Escribí tu descuento y ves tus precios.`}
+  $('#leadNote').innerHTML=disc?`<b>Precios de referencia con tu descuento del ${pct(disc)}</b>Sujetos a modificaciones. Consultá los precios finales con tu vendedor.`
+    :`<b>Son precios de referencia, sujetos a modificaciones</b>¿Sos cliente? Escribí tu descuento y ves tus precios.`}
 $('#discTop').addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));setDisc(v>0&&v<100?v:0)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-opencart]'))openCart()});
 
@@ -893,7 +893,7 @@ function buildDoc(){
    <table><thead><tr><th>Cód. fabricante</th><th>Producto</th><th class="r">Cant.</th><th class="r">Precio lista s/IVA</th><th class="r">IVA</th><th class="r">Subtotal lista s/IVA</th></tr></thead><tbody>${rows}</tbody></table>
    <div class="sum"><table>${sums}</table></div>
    ${cli.obs?`<p style="font-size:14px;margin-top:12px"><b>Comentarios:</b> ${esc(cli.obs)}</p>`:''}
-   <div class="fine">${disc?`Descuento de cliente del ${pct(disc)} informado por el cliente, sujeto a confirmación del vendedor. `:'Precios de lista: tu vendedor te confirma tu descuento de cliente. '}Pedido sin valor fiscal. Precios de la lista del ${D.fecha}, sujetos a confirmación de stock.${USDNOTE} No se paga en esta página: tu vendedor te contacta para confirmar el pedido, la forma de pago y la entrega.</div>`;
+   <div class="fine">Precios de referencia de la lista del ${D.fecha}, sujetos a modificaciones sin previo aviso.${disc?` El descuento del ${pct(disc)} lo informó el cliente.`:''}${USDNOTE} Tu vendedor te confirma los precios finales${disc?', el descuento':''}, la forma de pago y la entrega.</div>`;
   const first=s[0]?s[1].split(' ')[0]:'ElectroMás';
   const msg=waText(s,t,fecha);
   const url='https://wa.me/'+s[3]+'?text='+encodeURIComponent(msg);
@@ -913,7 +913,7 @@ function waText(s,t,fecha){
   L.push('');sumRows(t).forEach(([a,b,k])=>L.push(k==='gap'?'':`${a}: ${b}`));
   L.push('',disc?`El descuento del ${pct(disc)} lo cargué yo: confirmámelo, por favor.`:'Precios de lista: necesito que me confirmes mi descuento de cliente.');
   if(cli.obs)L.push('','Comentarios: '+cli.obs);
-  L.push('','Precios de la lista del '+D.fecha+'.');
+  L.push('','Precios de referencia de la lista del '+D.fecha+', sujetos a modificaciones. Quedo a la espera de los precios finales.');
   return L.join('\n');
 }
 
@@ -969,7 +969,7 @@ async function makePDF(s,t,fecha){
   if(cli.obs){para('Comentarios: '+cli.obs,9.5,INK);y+=2}
   if(y>H-34){doc.addPage();y=20}
   doc.setDrawColor(...LINE);doc.setLineDashPattern([1,1],0);doc.setLineWidth(.3);doc.line(M,y,W-M,y);doc.setLineDashPattern([],0);y+=5;
-  para(`${disc?`Descuento de cliente del ${pct(disc)} informado por el cliente, sujeto a confirmación del vendedor. `:'Precios de lista: tu vendedor te confirma tu descuento de cliente. '}Pedido sin valor fiscal. Precios de la lista del ${D.fecha}, sujetos a confirmación de stock.${USDNOTE} No se paga en esta página: tu vendedor te contacta para confirmar el pedido, la forma de pago y la entrega.`,8,MID);
+  para(`Precios de referencia de la lista del ${D.fecha}, sujetos a modificaciones sin previo aviso.${disc?` El descuento del ${pct(disc)} lo informó el cliente.`:''}${USDNOTE} Tu vendedor te confirma los precios finales${disc?', el descuento':''}, la forma de pago y la entrega.`,8,MID);
   // pie de cada página
   const n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MID);
