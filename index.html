@@ -510,8 +510,7 @@ const RUBROS={'ILUMIN':'Iluminación','ILUMINACION':'Iluminación','ILUMINACIÓN
 const cap=s=>s?s.toLowerCase().replace(/(^|[\s/(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):'';
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 async function load(){
-  const [csvT,meta,cfg]=await Promise.all([fetch('data/lista.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('data/meta.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/config.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
-  const tc=+(cfg&&cfg.dolar)||0;   // dólar de la empresa: si está cargado, todos los precios se muestran en pesos
+  const [csvT,meta]=await Promise.all([fetch('data/lista.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('data/meta.json',{cache:'no-cache'}).then(r=>r.json())]);
   let fecha='';const lines=csvT.replace(/^\uFEFF/,'');let body=lines;
   if(lines.startsWith('#')){const nl=lines.indexOf('\n');fecha=(lines.slice(0,nl).match(/fecha=([^\s]+)/)||[])[1]||'';body=lines.slice(nl+1)}
   const rows=parseCSV(body);const H=rows.shift().map(h=>h.trim().toLowerCase());const ix=n=>H.indexOf(n);
@@ -524,11 +523,10 @@ async function load(){
     const marca=((ci.b>=0&&x[ci.b])||(mt&&mt[0])||'').trim();
     let iva=ci.i>=0?parseFloat(String(x[ci.i]).replace(',','.')):NaN;if(!(iva>=0))iva=mt?mt[1]:21;
     const rub=(x[ci.r]||'').trim(), rd=RUBROS[rub.toUpperCase()]||cap(rub)||'Otros';
-    let mon=/u\$?s?d|u\$d|dolar/i.test(x[ci.m]||'')?1:0, pr=price;
-    if(mon&&tc>0){pr=price*tc;mon=0}
+    const mon=/u\$?s?d|u\$d|dolar/i.test(x[ci.m]||'')?1:0, pr=price;
     p.push([code,(x[ci.n]||'').trim(),id(marca,b,bi),id(rd,r,ri),id(cap((x[ci.s]||'').trim()),s,si),Math.round(pr*100)/100,mon,iva,mt?mt[2]:'',mt?mt[3]:2,mt?mt[4]:'',(x[ci.f]||'').trim()]);
   }
-  return {b,r,s,g:meta.g,p,fecha,tc};
+  return {b,r,s,g:meta.g,p,fecha,pesos:!p.some(x=>x[6])};   // pesos: la lista viene toda en pesos desde SIGA
 }
 let D;
 try{D=await load()}catch(e){const local=location.protocol==='file:';document.getElementById('list').innerHTML=local?'<div class="empty"><h2>Esta versión se ve publicada en internet</h2><p>Abrila desde <b>electromas.github.io/lista-de-precios</b>. Desde la carpeta de la compu el navegador no deja leer la lista.</p></div>':'<div class="empty"><h2>No pudimos cargar la lista de precios</h2><p>Revisá tu conexión y volvé a cargar la página. Si sigue sin aparecer, escribinos por WhatsApp.</p></div>';return}
@@ -593,9 +591,9 @@ let res=[], shown=0;
 const PAGE=40;
 
 $('#fecha').textContent=D.fecha;leadNote();
-if(D.tc)$('#monSec').hidden=true;
+if(D.pesos)$('#monSec').hidden=true;
 {const f=$$('#side section').find(x=>!x.hidden);f&&f.classList.add('first')}
-const USDNOTE=D.tc?'':' Los importes en dólares se convierten a pesos según la cotización que te indique tu vendedor.';$('#yr').textContent=new Date().getFullYear();
+const USDNOTE=D.pesos?'':' Los importes en dólares se convierten a pesos según la cotización que te indique tu vendedor.';$('#yr').textContent=new Date().getFullYear();
 
 function match(i,skip){
   const p=P[i];
@@ -787,7 +785,7 @@ function drawCart(){
     <div class="t num">${money(p[5]*q,p[6])}</div></div>`}).join('');
   $('#cartTotals').innerHTML=`<div class="disc"><label><input type="checkbox" id="discOn" ${disc?'checked':''}>Soy cliente y tengo un descuento</label>
     <div class="drow" id="discRow" ${disc?'':'hidden'}><input id="discPct" inputmode="decimal" maxlength="5" value="${disc?String(disc).replace('.',','):''}" aria-label="Porcentaje de descuento" placeholder="0"><span>% de descuento sobre el precio de lista</span></div>
-    <small>Si no sabés tu descuento, consultalo con tu vendedor.</small></div><div id="tots"></div><p class="note">${D.tc?'Precios en pesos.':'Los productos en dólares se pasan a pesos según la cotización que te indique tu vendedor.'} No se paga en la página.</p><button class="primary" id="goCk">Contactar</button><button class="link-btn" id="empty" style="margin-top:10px">Vaciar pedido</button>`;
+    <small>Si no sabés tu descuento, consultalo con tu vendedor.</small></div><div id="tots"></div><p class="note">${D.pesos?'Precios en pesos.':'Los productos en dólares se pasan a pesos según la cotización que te indique tu vendedor.'} No se paga en la página.</p><button class="primary" id="goCk">Contactar</button><button class="link-btn" id="empty" style="margin-top:10px">Vaciar pedido</button>`;
   drawTots();
   $('#discOn').onchange=e=>{$('#discRow').hidden=!e.target.checked;if(e.target.checked){$('#discPct').focus()}else{setDisc(0)}};
   $('#discPct').oninput=e=>{const v=parseFloat(e.target.value.replace(',','.'));setDisc(v>0&&v<100?v:0)};
